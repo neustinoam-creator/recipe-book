@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ספר מתכונים - Vila Acadia</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream: #faf7f2; --warm: #f2ece0; --border: #ddd5c5;
+  --brown: #5c4a32; --accent: #b5451b; --text: #2c2417;
+  --muted: #9a8870; --surface: #fff;
+}
+body { background: var(--cream); color: var(--text); font-family: 'Heebo', sans-serif; direction: rtl; }
+.topbar { background: var(--brown); color: #fff; padding: 0 16px; display: flex; align-items: center; gap: 10px; min-height: 54px; position: sticky; top: 0; z-index: 10; }
+.topbar-title { font-family: 'Frank Ruhl Libre', serif; font-size: 19px; font-weight: 900; flex: 1; line-height: 1.2; }
+.topbar-sub { font-size: 11px; color: #d4b896; font-weight: 300; display: block; }
+.back-btn { background: none; border: none; color: #fff; font-size: 30px; cursor: pointer; padding: 4px 8px 4px 0; line-height: 1; flex-shrink: 0; }
+.topbar-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: 'Heebo', sans-serif; flex-shrink: 0; }
+.topbar-btn.accent { background: var(--accent); }
+.search-wrap { background: var(--brown); padding: 0 16px 12px; }
+.search-input { width: 100%; padding: 9px 14px; border-radius: 8px; border: none; background: rgba(255,255,255,0.15); color: #fff; font-size: 15px; font-family: 'Heebo', sans-serif; direction: rtl; outline: none; -webkit-appearance: none; }
+.search-input::placeholder { color: rgba(255,255,255,0.5); }
+.cat-tabs { display: flex; overflow-x: auto; gap: 6px; padding: 10px 14px; background: var(--warm); border-bottom: 1px solid var(--border); -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; color: var(--muted); cursor: pointer; font-family: 'Heebo', sans-serif; white-space: nowrap; }
+.cat-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+.recipe-list { padding: 12px 14px 40px; }
+.recipe-row { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.recipe-row:active { background: var(--warm); }
+.recipe-row-left { flex: 1; min-width: 0; }
+.recipe-row-cat { font-size: 10px; font-weight: 700; margin-bottom: 4px; }
+.recipe-row-name { font-family: 'Frank Ruhl Libre', serif; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.recipe-row-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.recipe-row-arrow { color: var(--border); font-size: 22px; padding-right: 8px; }
+.cat-stock { color: #2980b9; } .cat-sauce { color: #d35400; } .cat-pickle { color: #27ae60; }
+.cat-rawmat { color: #8e44ad; } .cat-baking { color: #c0392b; } .cat-other { color: var(--muted); }
+.detail-pad { padding: 18px 16px 60px; }
+.detail-cat { font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+.detail-name { font-family: 'Frank Ruhl Libre', serif; font-size: 28px; font-weight: 900; line-height: 1.2; margin-bottom: 10px; }
+.detail-meta { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.detail-section { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 1px; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+.ing-list { list-style: none; }
+.ing-list li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+.ing-list li:last-child { border-bottom: none; }
+.ing-qty { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.steps-list { list-style: none; }
+.steps-list li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.8; }
+.steps-list li:last-child { border-bottom: none; }
+.step-n { font-family: 'Frank Ruhl Libre', serif; font-size: 22px; color: var(--border); flex-shrink: 0; width: 28px; line-height: 1.4; }
+.notes-box { margin-top: 18px; background: #fdf8f0; border-right: 3px solid var(--accent); padding: 13px 16px; font-size: 14px; line-height: 1.8; border-radius: 0 6px 6px 0; color: var(--brown); }
+.notes-box strong { display: block; margin-bottom: 4px; font-size: 10px; color: var(--accent); letter-spacing: 1px; }
+.btn-delete { margin-top: 28px; width: 100%; padding: 14px; background: #fff5f5; border: 1px solid #f5c6c6; border-radius: 10px; color: #c0392b; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Heebo', sans-serif; }
+.form-pad { padding: 18px 16px 60px; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 10px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 5px; letter-spacing: 1px; }
+input[type=text], textarea, select { font-family: 'Heebo', sans-serif; font-size: 16px; border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; background: var(--surface); color: var(--text); outline: none; width: 100%; direction: rtl; -webkit-appearance: none; }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 80px; line-height: 1.7; }
+.ing-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.ing-name { flex: 2; min-width: 0; }
+.ing-qty-input { flex: 0 0 90px; width: 90px; }
+.step-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+.step-num { font-family: 'Frank Ruhl Libre', serif; font-size: 20px; color: var(--border); flex-shrink: 0; width: 26px; padding-top: 10px; text-align: center; }
+.remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 24px; padding: 4px 6px; line-height: 1; flex-shrink: 0; }
+.sep { font-size: 10px; font-weight: 700; color: var(--muted); margin: 20px 0 10px; display: flex; align-items: center; gap: 10px; letter-spacing: 1px; }
+.sep-line { flex: 1; height: 1px; background: var(--border); }
+.add-row-btn { font-size: 14px; color: var(--accent); background: none; border: 1px dashed #d4a090; border-radius: 8px; padding: 10px 12px; cursor: pointer; width: 100%; font-family: 'Heebo', sans-serif; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var recipes = [
+  {
+    id:1, name:"ציר ירקות", category:"צירים", serves:"כ-10 ליטר", prep:"20 דקות", cook:"2 שעות",
+    ingredients:[
+      {name:"כרשה, חתוכה גס",qty:"2 ק\"ג"},
+      {name:"גזר, חתוך גס",qty:"2 ק\"ג"},
+      {name:"כרישה, חתוכה גס",qty:"2 ק\"ג"},
+      {name:"סלרי (עלים וגבעולים), חתוך גס",qty:"2 שקיות"},
+      {name:"טימין",qty:"40 גרם"},
+      {name:"מים",qty:"12 ליטר"}
+    ],
+    steps:[
+      "שוטפים את הירקות. חותכים בגסות. שוטפים שנית כרישה או סלרי אם יש צורך (חול ובוץ בין העלים).",
+      "מכניסים את כל המרכיבים לסיר ומביאים לרתיחה על אש בינונית.",
+      "לאחר הגעה לרתיחה, מבשלים על אש בינונית-נמוכה לכשעתיים עד שהציר מקבל טעם (או עד שלירקות עצמם אין טעם).",
+      "מסננים ומצננים לפני קיפול לקופסאות ליטר, תיוג מדבקות והקפאה."
+    ],
+    notes:""
+  },
+  {
+    id:2, name:"ציר דגים", category:"צירים", serves:"כ-8 ליטר", prep:"20 דקות", cook:"2-3 שעות",
+    ingredients:[
+      {name:"עצמות דג שטופות",qty:"2 ק\"ג"},
+      {name:"כרשה, חתוכה גס",qty:"1 ק\"ג"},
+      {name:"גזר, חתוך גס",qty:"1 ק\"ג"},
+      {name:"כרישה, חתוכה גס",qty:"1 ק\"ג"},
+      {name:"סלרי (עלים וגבעולים), חתוך גס",qty:"4 שקיות"},
+      {name:"שומר טרי",qty:"500 גרם"},
+      {name:"טימין",qty:"50 גרם"},
+      {name:"זעפרן",qty:"חצי חבילה"},
+      {name:"מים",qty:"10 ליטר"},
+      {name:"לימונים",qty:"2"},
+      {name:"ראשי למון גראס",qty:"2"},
+      {name:"ג'ינג'ר מקולף",qty:"30 גרם"}
+    ],
+    steps:[
+      "מכניסים גזר, כרישה, בצל לבן, סלרי, שומר, עצמות דג ומים לסיר ומביאים לרתיחה על אש בינונית.",
+      "שומרים את הציר על אש בינונית-נמוכה כשעתיים-שלוש עד שמקבל טעם.",
+      "ב-7 דקות האחרונות מוסיפים את חצי חבילת הזעפרן.",
+      "מסננים את הציר ומוסיפים לימונים, למון גראס וג'ינג'ר. מכסים בניילון נצמד ומשרים כחצי שעה.",
+      "מסננים שנית."
+    ],
+    notes:"עבודה על אש נמוכה בלבד."
+  },
+  {
+    id:3, name:"פונזו", category:"צירים ורטבים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"סויה (300 מ\"ל קוג'י + 700 מ\"ל רגיל)",qty:"1 ליטר"},
+      {name:"מירין",qty:"750 מ\"ל"},
+      {name:"סאקה",qty:"בקבוק"},
+      {name:"יוזו",qty:"80 גרם"},
+      {name:"קצבושי",qty:"חופן"},
+      {name:"קומבו",qty:"מעט"},
+      {name:"שאטה",qty:"קצת"},
+      {name:"מיסו",qty:"כף"},
+      {name:"לימון ותפוז אנסה",qty:"לפי טעם"},
+      {name:"פטריות שיטאקי מיובשות",qty:"לפי טעם"}
+    ],
+    steps:["לשלב את כל המרכיבים יחד."],
+    notes:"חסר הוראות הכנה מלאות - יש להשלים."
+  },
+  {
+    id:4, name:"רוטב קיסר", category:"צירים ורטבים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"פרמז'ן",qty:"200 גרם"},
+      {name:"צלפים",qty:"25 גרם"},
+      {name:"אנשובי",qty:"220 גרם"},
+      {name:"לימון",qty:"90 גרם"},
+      {name:"חרדל",qty:"50 גרם"},
+      {name:"חלמונים",qty:"100 גרם"},
+      {name:"מים",qty:"210 מ\"ל"},
+      {name:"שום",qty:"30 גרם"},
+      {name:"פלפל",qty:"25 גרם"},
+      {name:"שמן קנולה",qty:"1.4 ליטר"}
+    ],
+    steps:[
+      "טוחנים את כל הרכיבים בתרמו מיקס (כולל המים).",
+      "לאחר הטחינה, שופכים שמן בהדרגה עד לקבלת מרקם אחיד ויציב."
+    ],
+    notes:""
+  },
+  {
+    id:5, name:"ויניגרט רענן", category:"צירים ורטבים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"חרדל",qty:"40 גרם"},
+      {name:"חומץ בן יין לבן",qty:"55 גרם"},
+      {name:"מיץ תפוח ספירולינה",qty:"45 גרם"},
+      {name:"דבש",qty:"25 גרם"},
+      {name:"שום כתוש (2 שיניים קטנות)",qty:"2 גרם"},
+      {name:"מלח",qty:"3 גרם"},
+      {name:"שמן אגוז מלך",qty:"100 מ\"ל"},
+      {name:"שמן ניטרלי",qty:"500 מ\"ל"}
+    ],
+    steps:[
+      "טוחנים את כל הרכיבים בתרמומיקס מלבד השמן.",
+      "לאחר הטחינה, מוסיפים את השמן בהדרגה עד לקבלת רוטב אחיד."
+    ],
+    notes:""
+  },
+  {
+    id:6, name:"רוטב חלמונים (בראנר)", category:"צירים ורטבים", serves:"", prep:"", cook:"שעה",
+    ingredients:[
+      {name:"חלמונים מבושלים בראנר",qty:"שקית"},
+      {name:"חמאה חומה",qty:"300 גרם"},
+      {name:"מים",qty:"3 כפות"},
+      {name:"מלח דק",qty:"קמצוץ"}
+    ],
+    steps:[
+      "מחממים ראנר על 62 מעלות. מפרידים 15 חלמונים לשקיות וואקום סגורות ומחממים שעה.",
+      "מחממים חמאה במחבת עד שהיא חומה אך לא שרופה (מערבבים תוך כדי). מצננים לטמפרטורת חדר.",
+      "מניחים חלמונים ומלח בקערת ערבוב, מוסיפים חמאה חומה תוך כדי טריפה.",
+      "מוסיפים מים לפי הצורך כדי לפתוח את החלמונים כשהמסה מתגבשת, וממשיכים להוסיף חמאה."
+    ],
+    notes:"יש לוודא שהטמפרטורה בראנר הגיעה ל-62 מעלות לפני כניסת השקיות."
+  },
+  {
+    id:7, name:"בייס שיפוד דג", category:"צירים ורטבים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"חמאה",qty:"750 גרם"},
+      {name:"פטרוזיליה שיפון",qty:"50 גרם"},
+      {name:"עירית קצוצה",qty:"30 גרם"},
+      {name:"בצל סגול ברנואז",qty:"250 גרם"},
+      {name:"צ'ילי מותסס",qty:"80 גרם"},
+      {name:"שום קונפי כתוש",qty:"300 גרם"},
+      {name:"פילה לימון",qty:"40 גרם"},
+      {name:"ציר עוף",qty:"2 ליטר"}
+    ],
+    steps:[
+      "מחממים את החמאה עד שנהיית חומה - כשמתחילה להריח כמו קינוח, טורפים תוך כדי חימום עד שמשתחמת אך לא נשרפת.",
+      "באותו סיר, מוסיפים בצל, פטרוזיליה, עירית וצ'ילי מותסס ומבשלים קונפי על אש נמוכה.",
+      "כשהבצל שקוף, מוסיפים שום קונפי כתוש ופילה לימון. ממשיכים על אש נמוכה.",
+      "מוסיפים 2 ליטר ציר עוף, מגבירים אש ומצמצמים.",
+      "מתבלים במלח לפי הטעם."
+    ],
+    notes:"חשוב לשמור על מוצקי החלב החומים בסיר."
+  },
+  {
+    id:8, name:"ריבת שרי תמר", category:"צירים ורטבים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"עגבניות שרי תמר",qty:"10 ק\"ג"},
+      {name:"סוכר לבן",qty:"2500 גרם"},
+      {name:"קליפות לימון",qty:"5"},
+      {name:"אניס",qty:"קורט"},
+      {name:"ציפורן",qty:"קורט"},
+      {name:"פלפל אנגלי",qty:"קורט"}
+    ],
+    steps:[
+      "שוטפים וחוצים את עגבניות השרי, מוסיפים סוכר ומערבבים.",
+      "שמים תבלינים בשקיק בד, מוסיפים לעגבניות ומשרים לילה.",
+      "אחרי לילה, מוציאים את שקיק התבלינים ומעבירים את העגבניות והסוכר לסיר.",
+      "מחממים על אש נמוכה עד למרקם הרצוי."
+    ],
+    notes:"אם הסוכר הגיע למרקם הרצוי אבל קליפת העגבניות עדיין לא רכה - מוסיפים מים וממשיכים לבשל. חוזרים על התהליך עד שהקליפה והריבה במרקם הרצוי."
+  },
+  {
+    id:9, name:"שום קונפי", category:"מותססים וכבושים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"שום",qty:"1 ק\"ג"},
+      {name:"שמן זית",qty:"2/3 מהכמות"},
+      {name:"שמן סויה",qty:"1/3 מהכמות"},
+      {name:"גבעול טימין",qty:"1"}
+    ],
+    steps:[
+      "קוטמים את קצוות השום ושמים בסיר.",
+      "מוסיפים 1/3 שמן סויה ו-2/3 שמן זית עד כיסוי.",
+      "מוסיפים גבעול טימין ומחממים על טמפרטורה נמוכה מאוד (בין 0-1 באינדוקציה) עד שהשום רך.",
+      "מעבירים ל-4 ליטר עם השמן עד כיסוי השום."
+    ],
+    notes:""
+  },
+  {
+    id:10, name:"סחוג ירוק מותסס", category:"מותססים וכבושים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"פלפל צ'ילי ירוק",qty:"8 ק\"ג"},
+      {name:"שום",qty:"1 ק\"ג"},
+      {name:"כוסברה",qty:"1 ק\"ג"},
+      {name:"לימון כבוש",qty:"70 גרם"},
+      {name:"מלח (3.5% ממשקל המסה)",qty:"לפי חישוב"}
+    ],
+    steps:[
+      "מפרידים צ'ילי מהגבעולים.",
+      "טוחנים יחד את כל המרכיבים חוץ מהמלח.",
+      "שוקלים ומחשבים 3.5% מלח ממשקל המסה.",
+      "מערבבים את המלח עם התערובת ומעבירים לצנצנת מעוקרת עד 2/3 מגובה הצנצנת.",
+      "בשבוע הראשון - לפתוח בעדינות כל בוקר ולסגור על מנת להוציא גזים."
+    ],
+    notes:""
+  },
+  {
+    id:11, name:"צ'ילי מותסס", category:"מותססים וכבושים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"צ'ילי",qty:"4 ק\"ג"},
+      {name:"שום קלוף",qty:"500 גרם"},
+      {name:"מלח",qty:"140 גרם"},
+      {name:"חילבה",qty:"4 כפות"},
+      {name:"מים",qty:"200 גרם"}
+    ],
+    steps:[
+      "מפרידים צ'ילי מהגבעולים. טוחנים יחד את כל המרכיבים חוץ מהמלח.",
+      "שוקלים ומחשבים 3.5% מלח ממשקל המסה.",
+      "מערבבים את המלח עם התערובת ומעבירים לצנצנת מעוקרת עד 2/3 מגובה הצנצנת.",
+      "בשבוע הראשון - לפתוח בעדינות כל בוקר ולסגור על מנת להוציא גזים."
+    ],
+    notes:""
+  },
+  {
+    id:12, name:"לימון כבוש", category:"מותססים וכבושים", serves:"", prep:"", cook:"חודש+",
+    ingredients:[
+      {name:"לימונים",qty:"לפי הצנצנת"},
+      {name:"מלח גס",qty:"כף לכל לימון"}
+    ],
+    steps:[
+      "חותכים לימונים לרבעים. על כל לימון שמים כף אחת של מלח גס.",
+      "מעבירים לצנצנת מעוקרת ודוחסים את הלימונים פנימה (עם כפפה לשמירת סטריליות).",
+      "אם הלימונים לא מכוסים במיץ - מוסיפים מיץ לימון נוסף עד כיסוי.",
+      "מנקים את פתח הצנצנת וסוגרים.",
+      "משאירים לפחות חודש - ככל שעובר הזמן הטעם משתבח."
+    ],
+    notes:""
+  },
+  {
+    id:13, name:"מלפפונים חמוצים", category:"מותססים וכבושים", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"מלפפונים קטנים",qty:"לפי הצנצנת"},
+      {name:"גבעולי סלרי",qty:"2"},
+      {name:"שיני שום מעוכות",qty:"5"},
+      {name:"פלפל חריף ירוק חצוי",qty:"1"},
+      {name:"זרעי חרדל",qty:"100 גרם"},
+      {name:"זרעי כוסברה",qty:"50 גרם"},
+      {name:"זרעי שומר",qty:"50 גרם"},
+      {name:"מים",qty:"3 ליטר"},
+      {name:"מלח דק (3.5% = 35 גרם לליטר)",qty:"105 גרם"}
+    ],
+    steps:[
+      "מוסיפים את כל המרכיבים למעט המים והמלח לצנצנת עד למילוי.",
+      "בכלי נפרד מערבבים מים עם מלח ביחס 3.5% (35 גרם מלח לכל ליטר מים).",
+      "ממלאים את מי המלח בצנצנת עד לכיסוי המלפפונים."
+    ],
+    notes:"יש לפתוח את הצנצנת כל יומיים על מנת לשחרר לחץ."
+  },
+  {
+    id:14, name:"סלט ביצים", category:"חומרי גלם", serves:"", prep:"", cook:"8 דקות",
+    ingredients:[
+      {name:"ביצים (8 דקות מאז רתיחה)",qty:"20 יחידות"},
+      {name:"מיונז יפני",qty:"220 גרם"},
+      {name:"מלח",qty:"לפי הטעם"}
+    ],
+    steps:[
+      "מבשלים ביצים 8 דקות מאז רתיחה.",
+      "מפרידים חלבונים מחלמונים - משתמשים ב-20 חלמונים וב-16 חלבונים.",
+      "בקערת החלמונים: מועכים, מוסיפים מיונז וממשיכים למעוך ולערבב עד למשחה אחידה.",
+      "מוסיפים את החלבונים, מועכים ומערבבים. טועמים ומוסיפים מלח לפי הטעם."
+    ],
+    notes:""
+  },
+  {
+    id:15, name:"אורז סושי", category:"חומרי גלם", serves:"", prep:"", cook:"כ-30 דקות",
+    ingredients:[
+      {name:"אורז סושי",qty:"0.5 ק\"ג"},
+      {name:"מים",qty:"610 גרם"},
+      {name:"חומץ אורז מוכן",qty:"לפי כמות"}
+    ],
+    steps:[
+      "מדליקים את הקומבי על מצב אורז סושי.",
+      "שוטפים אורז בקערה, מערבבים עם הידיים אך לא חזק מדי. חוזרים כמה פעמים עד שהמים נקיים.",
+      "שמים בתבנית קומבי, מוסיפים מים. מכסים בנייר אלומיניום ומכניסים לקומבי עם המחט בתוך האורז.",
+      "לאחר כחצי שעה, מוציאים, שופכים חומץ ומערבבים היטב.",
+      "מעבירים לקופסה ועוטפים בנייר לח. ממתינים שיתקרר לפני שימוש."
+    ],
+    notes:"אם חם וצריך עכשיו - מקררים בבן-מארי קר."
+  },
+  {
+    id:16, name:"חומץ אורז (לסושי)", category:"חומרי גלם", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"חומץ אורז",qty:"70 מ\"ל"},
+      {name:"סוכר",qty:"140 גרם"},
+      {name:"מלח דק",qty:"6 כפיות"}
+    ],
+    steps:[
+      "מכניסים את כל הרכיבים לקסרול.",
+      "מביאים לרתיחה ומערבבים עד שהכל נמס."
+    ],
+    notes:""
+  },
+  {
+    id:17, name:"תבשיל מלוחייה", category:"חומרי גלם", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"שמן זית",qty:"לכיסוי"},
+      {name:"מלוחייה",qty:"4 ק\"ג"},
+      {name:"יין לבן לבישול",qty:"2 בקבוקים"},
+      {name:"כרישה אמנסה",qty:"1 ק\"ג"},
+      {name:"שום פרוס",qty:"120 גרם"},
+      {name:"צ'ילי ירוק פרוס",qty:"75 גרם"},
+      {name:"סלרי פרוס",qty:"200 גרם"}
+    ],
+    steps:[
+      "שמים כרישה, סלרי, צ'ילי ושום בסיר גדול מאוד, מכסים בשמן זית ומבשלים על אש נמוכה (כמו קונפי) עד שהכל מתרכך.",
+      "בינתיים שוטפים מלוחייה ומייבשים.",
+      "מוסיפים מלח ים ולאחר מכן את המלוחייה לסיר - לאט לאט, כמות קטנה בכל פעם.",
+      "ממשיכים לבשל על אש בינונית (לערבב מדי פעם ולוודא שלא נשרף) עד שכל הנוזלים מתאדים.",
+      "מוסיפים יין לבן ומגבירים אש, מבשלים עד שמתאדה.",
+      "טועמים, מקררים ומעבירים לשקיות וואקום."
+    ],
+    notes:""
+  },
+  {
+    id:18, name:"שרי לחות", category:"חומרי גלם", serves:"", prep:"", cook:"שעה ורבע",
+    ingredients:[
+      {name:"עגבניות שרי תמר",qty:"2 ק\"ג"},
+      {name:"שמן זית",qty:"1 ליטר"},
+      {name:"שמן סויה",qty:"500 מ\"ל"},
+      {name:"ענף טימין",qty:"1"},
+      {name:"מרווה",qty:"מעט"}
+    ],
+    steps:[
+      "חוצים את השרי לאורכם ומסדרים על מגש כשהחלק הפנימי כלפי מעלה.",
+      "מזלפים קלות בשמן זית ומכניסים לאפייה על 140 מעלות לשעה ורבע.",
+      "מוציאים ונותנים להתקרר.",
+      "מחממים שמן זית וסויה עם ענף טימין ומרווה. שופכים את השמן החם על העגבניות ושומרים אותן בשמן."
+    ],
+    notes:""
+  },
+  {
+    id:19, name:"פירה", category:"חומרי גלם", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"תפוחי אדמה באטר",qty:"כ-2 ק\"ג"},
+      {name:"חמאה קרה חתוכה לקוביות",qty:"כ-450 גרם"}
+    ],
+    steps:[
+      "מבשלים תפוחי אדמה בסיר עם מים על חום בינוני (לא ברתיחה).",
+      "בודקים מוכנות - כשאפשר לדקור ותפוח האדמה מחליק מהשיפוד בצורה חלקה.",
+      "מעבירים בעזרת מלקחיים אל גסטרונום מחורר ופוצעים שיוציאו אדים.",
+      "מעבירים דרך המולי אל סיר נקי ושוקלים.",
+      "ניתן לחמם המסה על חום נמוך לייבוש נוסף.",
+      "מוסיפים 25% ממשקל המסה של חמאה קרה בהדרגה. עובדים עם לקקן ומרביצים עד שהחמאה מוטמעת.",
+      "מוסיפים מלח לפי הטעם."
+    ],
+    notes:"יש לעבוד עם תפוח אדמה חם וחמאה קרה. לעבוד מהר עם הלקקן כדי שהפירה לא ישבר."
+  },
+  {
+    id:20, name:"פודינג צ'יה", category:"חומרי גלם", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"קרם קוקוס",qty:"3 פחיות"},
+      {name:"זרעי צ'יה",qty:"150 גרם"}
+    ],
+    steps:[
+      "פותחים פחיות קרם קוקוס לקערה ומערבבים את הנוזל והשומן.",
+      "מוסיפים צ'יה ומערבבים עד להטמעות הזרעים.",
+      "מקפלים ושמים במקרר."
+    ],
+    notes:"לא לעבוד לפי העין - זה יוצר יציקה שאי אפשר לעבוד איתה."
+  },
+  {
+    id:21, name:"בצק פיצה", category:"בצקים ואפייה", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"קמח",qty:"10 ק\"ג"},
+      {name:"שמרים טבעיים",qty:"40 גרם"},
+      {name:"מים (2400-2900 קרח)",qty:"6500 גרם"},
+      {name:"שמנת",qty:"250 גרם"},
+      {name:"סוכר",qty:"250 גרם"},
+      {name:"מלח",qty:"400 גרם"}
+    ],
+    steps:[
+      "מתחילים בערבוב שמרים וקמח.",
+      "מוסיפים שמנת, מים וסוכר ומערבבים כ-5 דקות במהירות איטית עד שנוצר גלוטן.",
+      "לאחר היווצרות הגלוטן, מוסיפים מלח ומערבבים 8 דקות במהירות גבוהה."
+    ],
+    notes:""
+  },
+  {
+    id:22, name:"בצק פסטה", category:"בצקים ואפייה", serves:"", prep:"לילה קירור", cook:"",
+    ingredients:[
+      {name:"חלמונים",qty:"720 גרם"},
+      {name:"ביצים שלמות",qty:"6"},
+      {name:"קמח",qty:"1 ק\"ג"}
+    ],
+    steps:[
+      "מערבבים את כל המרכיבים יחד עד לקבלת מרקם אחיד וחלק.",
+      "עוטפים בניילון נצמד ומעבירים לקירור."
+    ],
+    notes:"יש לקרר לפחות שעתיים (עדיף לילה) לפני תחילת העבודה."
+  },
+  {
+    id:23, name:"רוטב קרמל", category:"בצקים ואפייה", serves:"", prep:"", cook:"",
+    ingredients:[
+      {name:"חמאה",qty:"345 גרם"},
+      {name:"סוכר חום כהה",qty:"600 גרם"},
+      {name:"שמנת מתוקה",qty:"720 גרם"},
+      {name:"מחית וניל",qty:"6 גרם"},
+      {name:"מלח",qty:"3 גרם"}
+    ],
+    steps:[
+      "בסיר ממיסים את החמאה.",
+      "מוסיפים סוכר, שמנת ווניל ומביאים לרתיחה תוך כדי ערבוב עם מטרפה.",
+      "לאחר רתיחה, מורידים לחום נמוך ומערבבים עוד 2-3 דקות עד שמסמיך מעט.",
+      "מוסיפים מלח, מערבבים ומצננים."
+    ],
+    notes:""
+  },
+  {
+    id:24, name:"קרקר גרעינים", category:"בצקים ואפייה", serves:"", prep:"15 דקות המתנה", cook:"70 דקות",
+    ingredients:[
+      {name:"פשתן",qty:"88 גרם"},
+      {name:"צ'יה",qty:"43 גרם"},
+      {name:"גרעיני חמניה",qty:"58 גרם"},
+      {name:"שומשום",qty:"43 גרם"},
+      {name:"גרעיני דלעת",qty:"43 גרם"},
+      {name:"קמח לבן",qty:"88 גרם"},
+      {name:"מלח",qty:"6 גרם"},
+      {name:"מים",qty:"450 גרם"},
+      {name:"שמן זית",qty:"40 גרם"}
+    ],
+    steps:[
+      "מערבבים פשתן וצ'יה עם המים. ממתינים 10-12 דקות ומערבבים מדי פעם.",
+      "מוסיפים שאר הרכיבים ומערבבים.",
+      "מורחים שכבה דקה ואחידה על גסטרונום עם נייר אפייה. נותנים לנוח 5-10 דקות.",
+      "אופים: 150 מעלות (0% לחות, 2 מאווררים) 25 דקות, אחר כך 160 מעלות 30 דקות, ולבסוף 140 מעלות 15 דקות.",
+      "מצננים מחוץ לתנור ושוברים לגודל הרצוי."
+    ],
+    notes:""
+  },
+  {
+    id:25, name:"עוגיות שוקולד צ'יפס", category:"בצקים ואפייה", serves:"", prep:"", cook:"12-14 דקות",
+    ingredients:[
+      {name:"חמאה רכה",qty:"675 גרם"},
+      {name:"מלח",qty:"27 גרם"},
+      {name:"סוכר חום כהה",qty:"540 גרם"},
+      {name:"סוכר לבן",qty:"300 גרם"},
+      {name:"וניל",qty:"10 גרם"},
+      {name:"ביצים",qty:"7 גרם"},
+      {name:"קמח",qty:"1200 גרם"},
+      {name:"אבקת אפייה",qty:"9 גרם"},
+      {name:"סודה",qty:"3 גרם"},
+      {name:"פיצפוצי שוקולד",qty:"990 גרם"}
+    ],
+    steps:[
+      "מערבבים חמאה עם הסוכרים במיקסר עם וו גיטרה.",
+      "מגרדים תחתית וצדדים חזרה לתוך המסה.",
+      "מוסיפים ביצים לאט לאט עד שנטמע. מגרדים שוב.",
+      "מוסיפים שאר המרכיבים חוץ מהשוקולד עד שכל הקמח נטמע.",
+      "מוסיפים שוקולד.",
+      "שוקלים כדורים של 70 גרם ומקפיאים (אין לאפות לפני הקפאה!).",
+      "אופים ישירות מהקפאה 170 מעלות כ-12-14 דקות. שומרים על רווחים.",
+      "מצננים."
+    ],
+    notes:"חשוב מאוד: לא לאפות לפני הקפאה."
+  },
+  {
+    id:26, name:"עוגיות קקאו", category:"בצקים ואפייה", serves:"", prep:"", cook:"12 דקות",
+    ingredients:[
+      {name:"קמח",qty:"1080 גרם"},
+      {name:"קקאו",qty:"100 גרם"},
+      {name:"אבקת אפייה",qty:"6 גרם"},
+      {name:"חמאה",qty:"600 גרם"},
+      {name:"סוכר",qty:"600 גרם"},
+      {name:"חלמון",qty:"240 גרם"},
+      {name:"וניל",qty:"10 גרם"},
+      {name:"מלח ים",qty:"10 גרם"},
+      {name:"מים",qty:"60 גרם"}
+    ],
+    steps:[
+      "מערבבים את כל המרכיבים במיקסר עם וו גיטרה.",
+      "מחלקים המסה ל-6 ומגלגלים לגליל בנייר אפייה.",
+      "מקפיאים.",
+      "לפני אפייה: מוציאים מהמקפיא וחותכים לטבעות.",
+      "אופים 165 מעלות כ-12 דקות.",
+      "מצננים."
+    ],
+    notes:""
+  },
+  {
+    id:27, name:"לחמניות חלב", category:"בצקים ואפייה", serves:"18 לחמניות", prep:"", cook:"11 דקות",
+    ingredients:[
+      {name:"חלב",qty:"1890 גרם"},
+      {name:"סוכר",qty:"320 גרם"},
+      {name:"שמרים",qty:"45 גרם"},
+      {name:"קמח לחם",qty:"2940 גרם"},
+      {name:"חמאה",qty:"510 גרם"},
+      {name:"מלח",qty:"54 גרם"}
+    ],
+    steps:[
+      "טורפים בקערת מיקסר סוכר, שמרים וחלב.",
+      "מוסיפים קמח ולשים עם וו לישה עד שאחיד.",
+      "מוסיפים קוביות חמאה בשלבים - ממתינים כל פעם עד שנטמע לפני שמוסיפים עוד.",
+      "מוסיפים מלח ולשים עוד כ-3 דקות.",
+      "מעבירים לקערה משומנת ומניילנים. מתפיחים בטמפרטורת חדר עד שמכפיל נפחו.",
+      "מחלקים לכדורים של 80 גרם ומכדררים.",
+      "מסדרים 18 כדורים בגסטרונום במרווחים שווים ומתפיחים שנית.",
+      "מברישים בחלמון טרוף עם מעט חלב לפני אפייה.",
+      "אופים כ-11 דקות ב-175 מעלות."
+    ],
+    notes:""
+  }
+];
+
+var nextId = 28;
+var activeCat = 'all';
+var activeId = null;
+var editId = null;
+var searchQ = '';
+var CAT_CLASS = {'צירים':'cat-stock','צירים ורטבים':'cat-sauce','מותססים וכבושים':'cat-pickle','חומרי גלם':'cat-rawmat','בצקים ואפייה':'cat-baking','אחר':'cat-other'};
+var CATS = [
+  {k:'all',l:'הכל'},
+  {k:'צירים',l:'צירים'},
+  {k:'צירים ורטבים',l:'רטבים'},
+  {k:'מותססים וכבושים',l:'כבושים'},
+  {k:'חומרי גלם',l:'חומרי גלם'},
+  {k:'בצקים ואפייה',l:'אפייה'},
+  {k:'אחר',l:'אחר'}
+];
+function cc(c) { return CAT_CLASS[c] || 'cat-other'; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function setHTML(html) {
+  document.getElementById('root').innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function showList() {
+  activeId = null;
+  editId = null;
+  var filtered = recipes.filter(function(r) {
+    return (activeCat === 'all' || r.category === activeCat) &&
+           (!searchQ || r.name.indexOf(searchQ) !== -1);
+  });
+
+  var tabsHTML = CATS.map(function(c) {
+    var cls = c.k === activeCat ? ' active' : '';
+    return '<button class="cat-tab' + cls + '" onclick="setCat(\'' + c.k + '\')">' + c.l + '</button>';
+  }).join('');
+
+  var rowsHTML = filtered.length ? filtered.map(function(r) {
+    var m = [];
+    if (r.serves) m.push(esc(r.serves));
+    if (r.prep) m.push(esc(r.prep));
+    return '<div class="recipe-row" onclick="showDetail(' + r.id + ')">'
+      + '<div class="recipe-row-left">'
+      + '<div class="recipe-row-cat ' + cc(r.category) + '">' + esc(r.category) + '</div>'
+      + '<div class="recipe-row-name">' + esc(r.name) + '</div>'
+      + (m.length ? '<div class="recipe-row-meta">' + m.join(' &middot; ') + '</div>' : '')
+      + '</div>'
+      + '<div class="recipe-row-arrow">&#8249;</div>'
+      + '</div>';
+  }).join('') : '<div style="text-align:center;padding:60px 20px;color:var(--muted)"><div style="font-size:48px">📋</div><p style="margin-top:12px">לא נמצאו מתכונים</p></div>';
+
+  setHTML(
+    '<div class="topbar">'
+      + '<div class="topbar-title">ספר מתכונים<span class="topbar-sub">Vila Acadia &middot; 2026</span></div>'
+      + '<button class="topbar-btn" onclick="showForm(null)">+ חדש</button>'
+    + '</div>'
+    + '<div class="search-wrap"><input class="search-input" type="text" placeholder="חיפוש..." value="' + esc(searchQ) + '" oninput="doSearch(this.value)" /></div>'
+    + '<div class="cat-tabs">' + tabsHTML + '</div>'
+    + '<div class="recipe-list">' + rowsHTML + '</div>'
+  );
+}
+
+function setCat(k) { activeCat = k; showList(); }
+function doSearch(v) { searchQ = v.trim(); showList(); }
+
+function showDetail(id) {
+  activeId = id;
+  var r = recipes.find(function(x) { return x.id === id; });
+  if (!r) return;
+
+  var m = [];
+  if (r.serves) m.push('&#128101; ' + esc(r.serves));
+  if (r.prep) m.push('&#9201; ' + esc(r.prep));
+  if (r.cook) m.push('&#128293; ' + esc(r.cook));
+
+  var h = '<div class="detail-cat ' + cc(r.category) + '">' + esc(r.category) + '</div>'
+    + '<div class="detail-name">' + esc(r.name) + '</div>'
+    + (m.length ? '<div class="detail-meta">' + m.join(' &nbsp; ') + '</div>' : '');
+
+  if (r.ingredients && r.ingredients.length) {
+    h += '<div class="detail-section">מרכיבים</div><ul class="ing-list">';
+    r.ingredients.forEach(function(i) {
+      h += '<li><span>' + esc(i.name) + '</span><span class="ing-qty">' + esc(i.qty) + '</span></li>';
+    });
+    h += '</ul>';
+  }
+  if (r.steps && r.steps.length) {
+    h += '<div class="detail-section">אופן הכנה</div><ol class="steps-list">';
+    r.steps.forEach(function(s, i) {
+      h += '<li><span class="step-n">' + (i + 1) + '</span><span>' + esc(s) + '</span></li>';
+    });
+    h += '</ol>';
+  }
+  if (r.notes) {
+    h += '<div class="notes-box"><strong>דגשים</strong>' + esc(r.notes) + '</div>';
+  }
+  h += '<button class="btn-delete" onclick="deleteRecipe(' + id + ')">&#128465; מחיקת מתכון</button>';
+
+  setHTML(
+    '<div class="topbar">'
+      + '<button class="back-btn" onclick="showList()">&#8592;</button>'
+      + '<span class="topbar-title" style="font-size:17px">' + esc(r.name) + '</span>'
+      + '<button class="topbar-btn" onclick="showForm(getRecipe(' + id + '))">&#9998;</button>'
+    + '</div>'
+    + '<div class="detail-pad">' + h + '</div>'
+  );
+}
+
+function getRecipe(id) { return recipes.find(function(x) { return x.id === id; }); }
+
+function deleteRecipe(id) {
+  var r = getRecipe(id);
+  if (!r || !confirm('למחוק את ' + r.name + '?')) return;
+  recipes = recipes.filter(function(x) { return x.id !== id; });
+  showList();
+}
+
+function showForm(recipe) {
+  editId = recipe ? recipe.id : null;
+
+  var cats = ['צירים','צירים ורטבים','מותססים וכבושים','חומרי גלם','בצקים ואפייה','אחר'];
+  var catsHTML = cats.map(function(c) {
+    return '<option value="' + c + '">' + c + '</option>';
+  }).join('');
+
+  setHTML(
+    '<div class="topbar">'
+      + '<button class="back-btn" onclick="cancelForm()">&#8592;</button>'
+      + '<span class="topbar-title" style="font-size:17px">' + (recipe ? 'עריכת מתכון' : 'מתכון חדש') + '</span>'
+      + '<button class="topbar-btn accent" onclick="saveRecipe()">שמירה</button>'
+    + '</div>'
+    + '<div class="form-pad">'
+      + '<div class="form-group"><label class="form-label">שם המתכון</label><input type="text" id="f-name" placeholder="שם המתכון..." /></div>'
+      + '<div class="form-group"><label class="form-label">קטגוריה</label><select id="f-cat">' + catsHTML + '</select></div>'
+      + '<div class="form-group"><label class="form-label">מנות / כמות</label><input type="text" id="f-serves" placeholder="4 מנות" /></div>'
+      + '<div class="form-group"><label class="form-label">זמן הכנה</label><input type="text" id="f-prep" placeholder="20 דקות" /></div>'
+      + '<div class="form-group"><label class="form-label">זמן בישול</label><input type="text" id="f-cook" placeholder="2 שעות" /></div>'
+      + '<div class="sep"><div class="sep-line"></div>מרכיבים<div class="sep-line"></div></div>'
+      + '<div id="ing-rows"></div>'
+      + '<button class="add-row-btn" onclick="addIng()">+ הוספת מרכיב</button>'
+      + '<div class="sep"><div class="sep-line"></div>אופן הכנה<div class="sep-line"></div></div>'
+      + '<div id="step-rows"></div>'
+      + '<button class="add-row-btn" onclick="addStep()">+ הוספת שלב</button>'
+      + '<div class="sep"><div class="sep-line"></div>הערות<div class="sep-line"></div></div>'
+      + '<textarea id="f-notes" placeholder="הערות, דגשים, אלרגנים..."></textarea>'
+    + '</div>'
+  );
+
+  if (recipe) {
+    document.getElementById('f-name').value = recipe.name || '';
+    document.getElementById('f-cat').value = recipe.category || 'צירים ורטבים';
+    document.getElementById('f-serves').value = recipe.serves || '';
+    document.getElementById('f-prep').value = recipe.prep || '';
+    document.getElementById('f-cook').value = recipe.cook || '';
+    document.getElementById('f-notes').value = recipe.notes || '';
+    (recipe.ingredients || []).forEach(function(i) { addIng(i.name, i.qty); });
+    (recipe.steps || []).forEach(function(s) { addStep(s); });
+  } else {
+    addIng(); addIng(); addStep(); addStep();
+  }
+}
+
+function cancelForm() {
+  if (editId) showDetail(editId);
+  else showList();
+}
+
+function saveRecipe() {
+  var name = document.getElementById('f-name').value.trim();
+  if (!name) { alert('נא להזין שם מתכון.'); return; }
+  var ings = [];
+  document.querySelectorAll('#ing-rows .ing-row').forEach(function(row) {
+    var n = row.querySelector('.ing-name').value.trim();
+    var q = row.querySelector('.ing-qty-input').value.trim();
+    if (n) ings.push({ name: n, qty: q });
+  });
+  var steps = [];
+  document.querySelectorAll('#step-rows .step-textarea').forEach(function(ta) {
+    var s = ta.value.trim(); if (s) steps.push(s);
+  });
+  var data = {
+    name: name,
+    category: document.getElementById('f-cat').value,
+    serves: document.getElementById('f-serves').value.trim(),
+    prep: document.getElementById('f-prep').value.trim(),
+    cook: document.getElementById('f-cook').value.trim(),
+    ingredients: ings,
+    steps: steps,
+    notes: document.getElementById('f-notes').value.trim()
+  };
+  if (editId) {
+    var idx = recipes.findIndex(function(r) { return r.id === editId; });
+    if (idx !== -1) { data.id = editId; recipes[idx] = data; }
+    showDetail(editId);
+  } else {
+    data.id = nextId++;
+    recipes.push(data);
+    showList();
+  }
+}
+
+function addIng(name, qty) {
+  var div = document.createElement('div'); div.className = 'ing-row';
+  var n = document.createElement('input'); n.type = 'text'; n.className = 'ing-name'; n.placeholder = 'שם המרכיב'; n.value = name || '';
+  var q = document.createElement('input'); q.type = 'text'; q.className = 'ing-qty-input'; q.placeholder = 'כמות'; q.value = qty || '';
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'remove-btn'; b.textContent = 'x'; b.onclick = function() { div.remove(); };
+  div.appendChild(n); div.appendChild(q); div.appendChild(b);
+  document.getElementById('ing-rows').appendChild(div);
+}
+
+function addStep(text) {
+  var num = document.querySelectorAll('#step-rows .step-row').length + 1;
+  var div = document.createElement('div'); div.className = 'step-row';
+  var nd = document.createElement('div'); nd.className = 'step-num'; nd.textContent = num;
+  var ta = document.createElement('textarea'); ta.className = 'step-textarea'; ta.placeholder = 'תארו שלב זה...'; ta.value = text || ''; ta.style.flex = '1'; ta.style.minHeight = '70px';
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'remove-btn'; b.textContent = 'x';
+  b.onclick = function() {
+    div.remove();
+    document.querySelectorAll('#step-rows .step-row').forEach(function(r, i) {
+      var nd2 = r.querySelector('.step-num'); if (nd2) nd2.textContent = i + 1;
+    });
+  };
+  div.appendChild(nd); div.appendChild(ta); div.appendChild(b);
+  document.getElementById('step-rows').appendChild(div);
+}
+
+showList();
+</script>
+</body>
+</html>
